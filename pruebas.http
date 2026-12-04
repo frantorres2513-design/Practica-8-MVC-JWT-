@@ -1,0 +1,86 @@
+@baseUrl = http://localhost:3000
+@token = {{login.response.body.token}}
+@id = {{crearProducto.response.body._id}}
+
+### PRUEBA 1 - Registrar usuario (201)
+POST {{baseUrl}}/auth/registro
+Content-Type: application/json
+
+{
+    "nombre": "Ana Perez",
+    "email": "ana2@correo.com",
+    "password": "clave123"
+}
+
+### PRUEBA 2 - Email repetido (409)
+POST {{baseUrl}}/auth/registro
+Content-Type: application/json
+
+{
+    "nombre": "Ana Perez",
+    "email": "ana2@correo.com",
+    "password": "clave123"
+}
+
+### PRUEBA 3 - Login correcto (200)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "ana2@correo.com",
+    "password": "clave123"
+}
+
+### PRUEBA 4 - Login incorrecto (401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "ana2@correo.com",
+    "password": "incorrecta"
+}
+
+### PRUEBA 5 - Listar sin token (200)
+GET {{baseUrl}}/productos
+
+### PRUEBA 6 - Crear sin token (401)
+POST {{baseUrl}}/productos
+Content-Type: application/json
+
+{
+    "nombre": "Teclado Gamer",
+    "descripcion": "Teclado RGB",
+    "precio": 2500
+}
+
+### PRUEBA 7 - Crear con token (201)
+# @name crearProducto
+POST {{baseUrl}}/productos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Teclado Gamer",
+    "descripcion": "Teclado RGB",
+    "precio": 2500
+}
+
+### PRUEBA 8 - Actualizar con token (200)
+PUT {{baseUrl}}/productos/{{id}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "Teclado Gamer Pro",
+    "descripcion": "Teclado mecanico RGB",
+    "precio": 3500
+}
+
+### PRUEBA 9 - Eliminar con token invalido (401)
+DELETE {{baseUrl}}/productos/{{id}}
+Authorization: Bearer token_invalido
+
+### PRUEBA 10 - Eliminar con token valido (200)
+DELETE {{baseUrl}}/productos/{{id}}
+Authorization: Bearer {{token}}
